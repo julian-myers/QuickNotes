@@ -21,11 +21,11 @@ set(MARKDOWN_SOURCES
 	src/markdown/Lexer.cpp
 	src/markdown/Parser.cpp
 	src/markdown/Renderer.cpp
-	src/markdown/Colors.cpp
 )
 
 set(CONFIG_SOURCES
 	src/config/ConfigLoader.cpp
+	src/config/Colors.cpp
 	src/config/Editor.cpp
 )
 
