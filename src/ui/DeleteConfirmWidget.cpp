@@ -1,5 +1,5 @@
 #include "DeleteConfirmWidget.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "ncurses.h"
 #include "ui/DialogBox.hpp"
 #include <string_view>
@@ -51,7 +51,7 @@ void DeleteConfirmWidget::draw() {
   }
 
   const auto &options = m_errorMessage.empty() ? OPTIONS_NORMAL : OPTIONS_RETRY;
-  wattron(win, COLOR_PAIR(Markdown::Colors::PAIR_ITALIC) | A_ITALIC);
+  wattron(win, COLOR_PAIR(Config::Colors::PAIR_ITALIC) | A_ITALIC);
   mvwprintw(
       win,
       5,
@@ -60,7 +60,7 @@ void DeleteConfirmWidget::draw() {
       static_cast<int>(options.size()),
       options.data()
   );
-  wattroff(win, COLOR_PAIR(Markdown::Colors::PAIR_ITALIC) | A_ITALIC);
+  wattroff(win, COLOR_PAIR(Config::Colors::PAIR_ITALIC) | A_ITALIC);
 
   wrefresh(win);
 }

@@ -1,5 +1,5 @@
 #include "NoteCard.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "models/Notes.hpp"
 #include "ui/Subwindow.hpp"
 #include "ui/Widget.hpp"
@@ -13,11 +13,11 @@ NoteCard::NoteCard(WINDOW *parent, Rect rect, Model::Note note)
       m_note(std::move(note)) {}
 
 static void drawTagPill(WINDOW *win, int y, int &x, std::string_view tag) {
-  wattron(win, COLOR_PAIR(Markdown::Colors::PAIR_TAG));
+  wattron(win, COLOR_PAIR(Config::Colors::PAIR_TAG));
   mvwaddstr(win, y, x, " ");
   mvwaddnstr(win, y, x + 1, tag.data(), tag.size());
   mvwaddstr(win, y, x + 1 + static_cast<int>(tag.size()), " ");
-  wattroff(win, COLOR_PAIR(Markdown::Colors::PAIR_TAG));
+  wattroff(win, COLOR_PAIR(Config::Colors::PAIR_TAG));
   x += static_cast<int>(tag.size()) + 3;
 }
 
@@ -28,11 +28,11 @@ void NoteCard::draw(bool selected, bool inSearch, bool inVisual) {
   wclear(win);
 
   if (selected) {
-    wattron(win, COLOR_PAIR(Markdown::Colors::PAIR_CARD_SELECTED));
+    wattron(win, COLOR_PAIR(Config::Colors::PAIR_CARD_SELECTED));
   } else if (inVisual) {
-    wattron(win, COLOR_PAIR(Markdown::Colors::PAIR_CARD_VISUAL));
+    wattron(win, COLOR_PAIR(Config::Colors::PAIR_CARD_VISUAL));
   } else if (inSearch) {
-    wattron(win, COLOR_PAIR(Markdown::Colors::PAIR_HEADING_1));
+    wattron(win, COLOR_PAIR(Config::Colors::PAIR_HEADING_1));
   }
 
   wattron(win, A_BOLD | A_ITALIC);
@@ -40,11 +40,11 @@ void NoteCard::draw(bool selected, bool inSearch, bool inVisual) {
   wattroff(win, A_BOLD | A_ITALIC);
 
   if (selected) {
-    wattroff(win, COLOR_PAIR(Markdown::Colors::PAIR_CARD_SELECTED));
+    wattroff(win, COLOR_PAIR(Config::Colors::PAIR_CARD_SELECTED));
   } else if (inVisual) {
-    wattroff(win, COLOR_PAIR(Markdown::Colors::PAIR_CARD_VISUAL));
+    wattroff(win, COLOR_PAIR(Config::Colors::PAIR_CARD_VISUAL));
   } else if (inSearch) {
-    wattroff(win, COLOR_PAIR(Markdown::Colors::PAIR_HEADING_1));
+    wattroff(win, COLOR_PAIR(Config::Colors::PAIR_HEADING_1));
   }
 
   if (m_note.pinned) {

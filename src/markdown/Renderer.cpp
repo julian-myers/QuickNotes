@@ -1,6 +1,6 @@
 #include "Renderer.hpp"
 #include "AST.hpp"
-#include "Colors.hpp"
+#include "config/Colors.hpp"
 #include "config/Config.hpp"
 #include <algorithm>
 #include <array>
@@ -8,7 +8,7 @@
 #include <sstream>
 #include <string>
 
-using namespace QuickNotes::Markdown::Colors;
+using namespace QuickNotes::Config::Colors;
 
 namespace {
 std::string cellText(const QuickNotes::Markdown::TableCellNode &cell) {
@@ -32,7 +32,7 @@ Renderer::Renderer(WINDOW *window, const Config::Config &config)
     : m_window(window), m_config(config) {
   start_color();
   if (can_change_color()) {
-    Colors::initColorPairs(m_config);
+    initColorPairs(m_config);
     wbkgd(m_window, COLOR_PAIR(PAIR_TEXT));
   }
 }

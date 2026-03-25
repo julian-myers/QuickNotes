@@ -3,7 +3,7 @@
 #include "config/Config.hpp"
 #include <ncurses.h>
 
-namespace QuickNotes::Markdown::Colors {
+namespace QuickNotes::Config::Colors {
 
 // ---- Individual Colors ----
 
@@ -115,5 +115,5 @@ NCursesRGB hexToRGB(const std::string &hex);
 /// @param config a refrence to an instance of Config which contains the user's
 /// set colors or the default colors.
 /// @see Config::Config
-void initColorPairs(const Config::Config &config);
-} // namespace QuickNotes::Markdown::Colors
+void initColorPairs(const Config &config);
+} // namespace QuickNotes::Config::Colors

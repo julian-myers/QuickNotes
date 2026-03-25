@@ -1,7 +1,7 @@
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include <string>
 
-namespace QuickNotes::Markdown::Colors {
+namespace QuickNotes::Config::Colors {
 
 NCursesRGB hexToRGB(const std::string &hex) {
   constexpr int SCALE_UP_FACTOR = 1000;
@@ -22,7 +22,7 @@ NCursesRGB hexToRGB(const std::string &hex) {
   };
 }
 
-void initColorPairs(const Config::Config &config) {
+void initColorPairs(const Config &config) {
   auto defineColor = [&](int colorID, const std::string &hex) {
     auto [r, g, b] = hexToRGB(hex);
     init_color(colorID, r, g, b);
@@ -90,4 +90,4 @@ void initColorPairs(const Config::Config &config) {
   init_pair(PAIR_CARD_VISUAL, COLOR_CARD_VISUAL_FG, COLOR_CARD_VISUAL_BG);
   init_pair(PAIR_VISUAL_ACCENT, COLOR_CARD_VISUAL_BG, COLOR_TEXT_BG); // orange fg on default bg
 }
-} // namespace QuickNotes::Markdown::Colors
+} // namespace QuickNotes::Config::Colors

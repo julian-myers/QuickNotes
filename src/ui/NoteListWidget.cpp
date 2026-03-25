@@ -1,5 +1,5 @@
 #include "NoteListWidget.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "models/Notes.hpp"
 #include "ncurses.h"
 #include "ui/NoteCard.hpp"
@@ -38,13 +38,13 @@ void NoteListWidget::draw(
 
   clear();
   if (m_visual) {
-    drawBorder(COLOR_PAIR(Markdown::Colors::PAIR_VISUAL_ACCENT));
+    drawBorder(COLOR_PAIR(Config::Colors::PAIR_VISUAL_ACCENT));
   } else {
     drawBorder();
   }
-  attrOn(COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
+  attrOn(COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
   print(0, 2, inSearch ? " Results:" : " Notes:");
-  attrOff(COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
+  attrOff(COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
 
   for (int i = 0; i < static_cast<int>(m_cards.size()); i++) {
     int y = HEADER_HEIGHT + i * NoteCard::HEIGHT;
@@ -74,13 +74,13 @@ void NoteListWidget::draw(
 
   clear();
   if (m_visual) {
-    drawBorder(COLOR_PAIR(Markdown::Colors::PAIR_VISUAL_ACCENT));
+    drawBorder(COLOR_PAIR(Config::Colors::PAIR_VISUAL_ACCENT));
   } else {
     drawBorder();
   }
-  attrOn(COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
+  attrOn(COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
   print(0, 2, " Notes:");
-  attrOff(COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
+  attrOff(COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
 
   const int lo = std::min(selectedIndex, visualStart);
   const int hi = std::max(selectedIndex, visualStart);

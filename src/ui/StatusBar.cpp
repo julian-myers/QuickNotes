@@ -1,5 +1,5 @@
 #include "ui/StatusBar.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "ui/Widget.hpp"
 
 namespace QuickNotes::UI {
@@ -19,8 +19,8 @@ void StatusBar::draw() {
   int width = getmaxx(m_window);
 
   const attr_t pair = m_visual
-      ? COLOR_PAIR(Markdown::Colors::PAIR_VISUAL_ACCENT)
-      : COLOR_PAIR(Markdown::Colors::PAIR_BOLD);
+      ? COLOR_PAIR(Config::Colors::PAIR_VISUAL_ACCENT)
+      : COLOR_PAIR(Config::Colors::PAIR_BOLD);
 
   wattron(m_window, pair | A_BOLD);
   mvwprintw(m_window, row, 0, "%-*s", width, ""); // clear the row

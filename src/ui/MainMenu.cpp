@@ -1,5 +1,5 @@
 #include "MainMenu.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "ui/Widget.hpp"
 #include <algorithm>
 #include <cstring>
@@ -35,11 +35,11 @@ void MainMenu::draw() {
 
 // Draws the title.
 void MainMenu::drawTitle() {
-  wattron(m_window, COLOR_PAIR(Markdown::Colors::PAIR_HEADING_1));
+  wattron(m_window, COLOR_PAIR(Config::Colors::PAIR_HEADING_1));
   for (int i = 0; i < TITLE_HEIGHT; i++) {
     mvwprintw(m_window, m_startRow + i, m_startCol, "%s", TITLE[i] + 1);
   }
-  wattroff(m_window, COLOR_PAIR(Markdown::Colors::PAIR_HEADING_1));
+  wattroff(m_window, COLOR_PAIR(Config::Colors::PAIR_HEADING_1));
 }
 
 // Draws the hot key options under the title in a row.
@@ -53,12 +53,12 @@ std::tuple<int, int, int> MainMenu::drawOptions() {
   int margin = m_winWidth / 3;
   int range = m_winWidth - (margin * 2);
   int spacing = range / (numOptions - 1);
-  wattron(m_window, COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_ITALIC);
+  wattron(m_window, COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_ITALIC);
   for (int i = 0; i < numOptions; i++) {
     int col = margin + spacing * i - (static_cast<int>(options[i].size()) / 2);
     mvwprintw(m_window, optionRow, col, "%s", options[i].c_str());
   }
-  wattroff(m_window, COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_ITALIC);
+  wattroff(m_window, COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_ITALIC);
   return std::make_tuple(optionRow, range, margin);
 }
 
@@ -68,14 +68,14 @@ void MainMenu::drawRecentNotes(int optionRow, int range, int margin) {
   int subRow = optionRow + 2;
   int subCol = margin;
   std::string heading = "Recent Notes: ";
-  wattron(m_window, COLOR_PAIR(Markdown::Colors::PAIR_ITALIC) | A_ITALIC);
+  wattron(m_window, COLOR_PAIR(Config::Colors::PAIR_ITALIC) | A_ITALIC);
   mvwprintw(m_window, subRow, subCol - 4, "%s", heading.c_str());
-  wattroff(m_window, COLOR_PAIR(Markdown::Colors::PAIR_ITALIC) | A_ITALIC);
+  wattroff(m_window, COLOR_PAIR(Config::Colors::PAIR_ITALIC) | A_ITALIC);
   if (m_notesWindow) {
     delwin(m_notesWindow);
   }
   m_notesWindow = derwin(m_window, subHeight, range, subRow + 1, margin);
-  wattron(m_notesWindow, COLOR_PAIR(Markdown::Colors::PAIR_TEXT));
+  wattron(m_notesWindow, COLOR_PAIR(Config::Colors::PAIR_TEXT));
   for (int i = 0; i < static_cast<int>(m_recentNotes.size()); i++) {
     if (i == m_notesIndex) {
       wattron(m_notesWindow, A_REVERSE);
@@ -85,7 +85,7 @@ void MainMenu::drawRecentNotes(int optionRow, int range, int margin) {
       wattroff(m_notesWindow, A_REVERSE);
     }
   }
-  wattroff(m_notesWindow, COLOR_PAIR(Markdown::Colors::PAIR_TEXT));
+  wattroff(m_notesWindow, COLOR_PAIR(Config::Colors::PAIR_TEXT));
   wrefresh(m_window);
   wrefresh(m_notesWindow);
 }

@@ -1,5 +1,5 @@
 #include "DialogBox.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "ui/Subwindow.hpp"
 #include "ui/Widget.hpp"
 #include <ncurses.h>
@@ -21,11 +21,11 @@ void DialogBox::drawChrome(std::string_view title) {
   WINDOW *win = m_dialog.get();
   wclear(win);
   roundedBox(win);
-  wattron(win, COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD);
+  wattron(win, COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD);
   mvwprintw(
       win, 1, margin, "%.*s", static_cast<int>(title.size()), title.data()
   );
-  wattroff(win, COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD);
+  wattroff(win, COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD);
   mvwhline(win, 2, 1, ACS_HLINE, m_width - 2);
 }
 

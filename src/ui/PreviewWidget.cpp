@@ -1,6 +1,6 @@
 #include "PreviewWidget.hpp"
 #include "config/Config.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "markdown/Lexer.hpp"
 #include "markdown/Parser.hpp"
 #include "markdown/Renderer.hpp"
@@ -43,9 +43,9 @@ void PreviewWidget::draw(const Model::Note &note) {
   wclear(m_pad);
   roundedBox(m_window);
   std::string noteTile = " " + note.title + ": ";
-  attrOn(COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
+  attrOn(COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
   print(0, 2, noteTile.c_str());
-  attrOff(COLOR_PAIR(Markdown::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
+  attrOff(COLOR_PAIR(Config::Colors::PAIR_BOLD) | A_BOLD | A_ITALIC);
   wnoutrefresh(m_window);
   auto tokens = Markdown::Lexer(note.content).tokenize();
   auto ast = Markdown::Parser(std::move(tokens)).parse();

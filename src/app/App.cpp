@@ -3,7 +3,7 @@
 #include "config/ConfigLoader.hpp"
 #include "db/Database.hpp"
 #include "db/NoteRepository.hpp"
-#include "markdown/Colors.hpp"
+#include "config/Colors.hpp"
 #include "utils/Log.hpp"
 #include <clocale>
 #include <cstdlib>
@@ -83,9 +83,9 @@ void App::setupCurses() {
   curs_set(0);
   start_color();
   if (can_change_color()) {
-    Markdown::Colors::initColorPairs(*m_config);
+    Config::Colors::initColorPairs(*m_config);
   }
-  wbkgd(stdscr, COLOR_PAIR(Markdown::Colors::PAIR_TEXT));
+  wbkgd(stdscr, COLOR_PAIR(Config::Colors::PAIR_TEXT));
 }
 
 } // namespace QuickNotes::App
