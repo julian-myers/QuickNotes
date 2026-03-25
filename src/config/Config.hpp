@@ -5,6 +5,23 @@
 
 namespace QuickNotes::Config {
 
+struct Palette {
+    std::string red = "#f38ba8";
+    std::string orange = "#fab387";
+    std::string yellow = "#f9e2af";
+    std::string green = "#a6e3a1";
+    std::string cyan = "#89dceb";
+    std::string blue = "#89b4fa";
+    std::string purple = "#b4befe";
+    std::string pink = "#f5c2e7";
+    std::string foreground = "#cdd6f4";
+    std::string background = "#1e1e2e";
+    std::string overlay = "#6c7086";
+    std::string surface = "#313244";
+    std::string muted = "#a6adc8";
+    std::string crust = "#11111b";
+};
+
 /// @brief Color settings for every markdown and UI element.
 ///
 /// Each field holds a hex color string (e.g. "#CBA6F7"). Default values are
@@ -17,63 +34,57 @@ namespace QuickNotes::Config {
 /// @see Config
 /// @see ConfigLoader
 struct ColorConfig {
+    Palette palette;
+
     // headings
-    std::string heading1fg = "#CBA6F7";
-    std::string heading2fg = "#F38BA8";
-    std::string heading3fg = "#EBA0AC";
-    std::string heading4fg = "#FAB387";
-    std::string heading5fg = "#F9E2AF";
-    std::string heading6fg = "#A6E3A1";
-    std::string headingBackground = "#1E1E2E";
+    std::string heading1fg        = palette.red;
+    std::string heading2fg        = palette.orange;
+    std::string heading3fg        = palette.yellow;
+    std::string heading4fg        = palette.green;
+    std::string heading5fg        = palette.cyan;
+    std::string heading6fg        = palette.blue;
+    std::string headingBackground = palette.surface;
 
     // emphasis
-    std::string boldfg = "#89B4FA";
-    std::string italicfg = "#74C7EC";
-    std::string boldItalicfg = "#F5C2E7";
+    std::string boldfg      = palette.blue;
+    std::string italicfg    = palette.cyan;
+    std::string boldItalicfg = palette.pink;
 
     // code
-    std::string inLineCodefg = "#A6ADC8";
-    std::string inLineCodebg = "#181825";
-    std::string codeBlockfg = "#CDD6F4";
-    std::string codeBlockbg = "#181825";
+    std::string inLineCodefg = palette.muted;
+    std::string inLineCodebg = palette.crust;
+    std::string codeBlockfg  = palette.foreground;
+    std::string codeBlockbg  = palette.crust;
 
     // block elements
-    std::string horizontalRulefg = "#9399B2";
-    std::string blockQuoteLeftBorderfg = "#A6ADC8";
+    std::string horizontalRulefg       = palette.overlay;
+    std::string blockQuoteLeftBorderfg = palette.muted;
 
     // lists
-    std::string listBulletsfg = "#FAB387";
-    std::string listNumberfg = "#FAB387";
+    std::string listBulletsfg = palette.orange;
+    std::string listNumberfg  = palette.orange;
 
     // tables
-    std::string tableBorders = "#FAB387";
-    std::string tableHeaderfg = "#B4BEFE";
-    std::string tableBodyfg = "#CDD6F4";
+    std::string tableBorders  = palette.orange;
+    std::string tableHeaderfg = palette.purple;
+    std::string tableBodyfg   = palette.foreground;
 
     // base
-    std::string textBackground = "#1E1E2E";
-    std::string textForeground = "#CDD6F4";
-
-    // misc
-    std::string subtext1 = "#bac2de";
-    std::string subtext0 = "#a6adc8";
-    std::string overlay2 = "#9399b2";
-    std::string overlay1 = "#7f849c";
-    std::string overlay0 = "#6c7086";
-    std::string surface2 = "#585b70";
-    std::string surface1 = "#45475a";
-    std::string surface0 = "#313244";
-    std::string base = "#1e1e2e";
-    std::string mantle = "#181825";
-    std::string crust = "#11111b";
+    std::string textForeground = palette.foreground;
+    std::string textBackground = palette.background;
 
     // tags
-    std::string tagfg = "#A6E3A1";
-    std::string tagbg = "#313244";
+    std::string tagfg = palette.green;
+    std::string tagbg = palette.surface;
+
+    // cards
+    std::string cardFg         = palette.muted;
+    std::string cardBg         = palette.surface;
+    std::string cardSelectedBg = palette.pink;
 
     // visual selection
-    std::string cardVisualfg = "#11111b";
-    std::string cardVisualbg = "#FAB387";
+    std::string cardVisualfg = palette.crust;
+    std::string cardVisualbg = palette.orange;
 };
 
 /// @brief Semantic actions that can be bound to keys in KeyBindsConfig.

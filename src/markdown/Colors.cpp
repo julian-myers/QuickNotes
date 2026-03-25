@@ -52,10 +52,10 @@ void initColorPairs(const Config::Config &config) {
   defineColor(COLOR_TABLE_BODY_FG, config.colors.tableBodyfg);
   defineColor(COLOR_TEXT_FG, config.colors.textForeground);
   defineColor(COLOR_TEXT_BG, config.colors.textBackground);
-  defineColor(COLOR_CARD_FG, config.colors.subtext1);
-  defineColor(COLOR_CARD_BG, config.colors.surface2);
+  defineColor(COLOR_CARD_FG, config.colors.cardFg);
+  defineColor(COLOR_CARD_BG, config.colors.cardBg);
   defineColor(COLOR_CARD_SELECTED_FG, config.colors.textBackground);
-  defineColor(COLOR_CARD_SELECTED_BG, config.colors.boldItalicfg);
+  defineColor(COLOR_CARD_SELECTED_BG, config.colors.cardSelectedBg);
   defineColor(COLOR_TAG_FG, config.colors.tagfg);
   defineColor(COLOR_TAG_BG, config.colors.tagbg);
   defineColor(COLOR_CARD_VISUAL_FG, config.colors.cardVisualfg);

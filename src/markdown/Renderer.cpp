@@ -71,6 +71,8 @@ void Renderer::visit(const HeadingNode &node) {
   for (const auto &child : node.children) {
     child->accept(*this);
   }
+  int width = getmaxx(m_window);
+  mvwprintw(m_window, m_currentRow, m_currentColumn, "%-*s", width - m_currentColumn, "");
   wattroff(m_window, COLOR_PAIR(pair) | A_BOLD);
   m_currentRow++;
   m_currentColumn = COLUMN_START;
