@@ -57,6 +57,16 @@ constexpr int COLOR_TAG_BG = 44;
 constexpr int COLOR_CARD_VISUAL_FG = 45;
 constexpr int COLOR_CARD_VISUAL_BG = 46;
 
+// syntax highlighting
+constexpr int COLOR_SYN_KEYWORD_FG  = 47;
+constexpr int COLOR_SYN_STRING_FG   = 48;
+constexpr int COLOR_SYN_COMMENT_FG  = 49;
+constexpr int COLOR_SYN_NUMBER_FG   = 50;
+constexpr int COLOR_SYN_FUNCTION_FG = 51;
+constexpr int COLOR_SYN_TYPE_FG     = 52;
+constexpr int COLOR_SYN_OPERATOR_FG = 53;
+constexpr int COLOR_SYN_VARIABLE_FG = 54;
+
 // ---- Pairs ----
 // headings
 constexpr int PAIR_HEADING_1 = 1;
@@ -98,6 +108,16 @@ constexpr int PAIR_TAG = 22;
 
 constexpr int PAIR_CARD_VISUAL = 23;  // orange bg — for card title highlight
 constexpr int PAIR_VISUAL_ACCENT = 24; // orange fg — for border and status bar
+
+// syntax highlighting
+constexpr int PAIR_SYN_KEYWORD  = 25;
+constexpr int PAIR_SYN_STRING   = 26;
+constexpr int PAIR_SYN_COMMENT  = 27;
+constexpr int PAIR_SYN_NUMBER   = 28;
+constexpr int PAIR_SYN_FUNCTION = 29;
+constexpr int PAIR_SYN_TYPE     = 30;
+constexpr int PAIR_SYN_OPERATOR = 31;
+constexpr int PAIR_SYN_VARIABLE = 32;
 
 /// @brief Struct to wrap RGB in a type.
 struct NCursesRGB {

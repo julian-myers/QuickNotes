@@ -2,11 +2,43 @@
 #include "AST.hpp"
 #include "config/Colors.hpp"
 #include "config/Config.hpp"
+#include "ts_bash_highlights.hpp"
+#include "ts_c_highlights.hpp"
+#include "ts_c_sharp_highlights.hpp"
+#include "ts_cpp_highlights.hpp"
+#include "ts_css_highlights.hpp"
+#include "ts_html_highlights.hpp"
+#include "ts_java_highlights.hpp"
+#include "ts_javascript_highlights.hpp"
+#include "ts_lua_highlights.hpp"
+#include "ts_python_highlights.hpp"
+#include "ts_ruby_highlights.hpp"
+#include "ts_rust_highlights.hpp"
 #include <algorithm>
 #include <array>
+#include <cstdint>
+#include <cstring>
 #include <ncurses.h>
-#include <sstream>
+#include <spdlog/spdlog.h>
 #include <string>
+#include <tree_sitter/api.h>
+#include <unordered_map>
+#include <vector>
+
+extern "C" {
+const TSLanguage *tree_sitter_bash();
+const TSLanguage *tree_sitter_c();
+const TSLanguage *tree_sitter_cpp();
+const TSLanguage *tree_sitter_c_sharp();
+const TSLanguage *tree_sitter_css();
+const TSLanguage *tree_sitter_html();
+const TSLanguage *tree_sitter_javascript();
+const TSLanguage *tree_sitter_java();
+const TSLanguage *tree_sitter_lua();
+const TSLanguage *tree_sitter_python();
+const TSLanguage *tree_sitter_ruby();
+const TSLanguage *tree_sitter_rust();
+}
 
 using namespace QuickNotes::Config::Colors;
 
@@ -29,7 +61,8 @@ namespace QuickNotes::Markdown {
 
 // Constructor.
 Renderer::Renderer(WINDOW *window, const Config::Config &config)
-    : m_window(window), m_config(config) {
+    : m_window(window),
+      m_config(config) {
   start_color();
   if (can_change_color()) {
     initColorPairs(m_config);
@@ -72,7 +105,14 @@ void Renderer::visit(const HeadingNode &node) {
     child->accept(*this);
   }
   int width = getmaxx(m_window);
-  mvwprintw(m_window, m_currentRow, m_currentColumn, "%-*s", width - m_currentColumn, "");
+  mvwprintw(
+      m_window,
+      m_currentRow,
+      m_currentColumn,
+      "%-*s",
+      width - m_currentColumn,
+      ""
+  );
   wattroff(m_window, COLOR_PAIR(pair) | A_BOLD);
   m_currentRow++;
   m_currentColumn = COLUMN_START;
@@ -96,20 +136,51 @@ void Renderer::visit(const CodeBlockNode &node) {
       code = text->value;
     }
   }
-  std::vector<std::string> lines;
-  std::istringstream stream(code);
-  std::string line;
-  while (std::getline(stream, line)) {
-    lines.push_back(line);
+
+  // Build a color pair for every byte, defaulting to the plain code block color.
+  // Spans are applied in order so later (more specific) captures override earlier ones.
+  std::vector<int> byteColors(code.size(), PAIR_CODE_BLOCK);
+  for (const auto &h : highlight(code, node.language)) {
+    uint32_t end = std::min(h.end, static_cast<uint32_t>(code.size()));
+    for (uint32_t i = h.start; i < end; i++) {
+      byteColors[i] = h.colorPair;
+    }
   }
-  wattron(m_window, COLOR_PAIR(PAIR_CODE_BLOCK));
-  for (const auto &codeLine : lines) {
-    mvwprintw(
-        m_window, m_currentRow, COLUMN_START, "%-*s", width, codeLine.c_str()
-    );
-    m_currentRow++;
+
+  uint32_t pos = 0;
+  int col      = COLUMN_START;
+
+  while (pos <= code.size()) {
+    bool atEnd     = (pos == code.size());
+    bool atNewline = !atEnd && code[pos] == '\n';
+
+    if (atNewline || atEnd) {
+      // Pad remainder of line with code block background
+      wattron(m_window, COLOR_PAIR(PAIR_CODE_BLOCK));
+      mvwprintw(m_window, m_currentRow, col, "%-*s", width - col, "");
+      wattroff(m_window, COLOR_PAIR(PAIR_CODE_BLOCK));
+      m_currentRow++;
+      col = COLUMN_START;
+      if (atEnd) break;
+      pos++;
+      continue;
+    }
+
+    // Find the extent of the current color run
+    int currentColor = byteColors[pos];
+    uint32_t runEnd  = pos;
+    while (runEnd < code.size() && code[runEnd] != '\n' &&
+           byteColors[runEnd] == currentColor) {
+      runEnd++;
+    }
+
+    wattron(m_window, COLOR_PAIR(currentColor));
+    mvwaddnstr(m_window, m_currentRow, col, code.c_str() + pos, runEnd - pos);
+    wattroff(m_window, COLOR_PAIR(currentColor));
+    col += static_cast<int>(runEnd - pos);
+    pos = runEnd;
   }
-  wattroff(m_window, COLOR_PAIR(PAIR_CODE_BLOCK));
+
   m_currentRow += EMPTY_LINE;
   m_currentColumn = COLUMN_START;
 }
@@ -342,5 +413,126 @@ void Renderer::visit(const InLineCodeNode &node) {
 }
 
 // --- Private Methods ---
+
+std::vector<Renderer::Highlight>
+Renderer::highlight(const std::string &code, CodeLanguage lang) {
+  struct LangInfo {
+      const TSLanguage *(*fn)();
+      std::string query;
+  };
+  static const std::unordered_map<CodeLanguage, LangInfo> LANGUAGES = {
+      {CodeLanguage::PYTHON, {tree_sitter_python, TS_HIGHLIGHTS_TS_PYTHON}},
+      {CodeLanguage::C, {tree_sitter_c, TS_HIGHLIGHTS_TS_C}},
+      {CodeLanguage::C_SHARP, {tree_sitter_c_sharp, TS_HIGHLIGHTS_TS_C_SHARP}},
+      // CPP inherits C highlights, so combine both query files
+      {CodeLanguage::CPP, {tree_sitter_cpp, std::string(TS_HIGHLIGHTS_TS_C) + TS_HIGHLIGHTS_TS_CPP}},
+      {CodeLanguage::CSS, {tree_sitter_css, TS_HIGHLIGHTS_TS_CSS}},
+      {CodeLanguage::HTML, {tree_sitter_html, TS_HIGHLIGHTS_TS_HTML}},
+      {CodeLanguage::JAVA, {tree_sitter_java, TS_HIGHLIGHTS_TS_JAVA}},
+      {CodeLanguage::JAVASCRIPT,
+       {tree_sitter_javascript, TS_HIGHLIGHTS_TS_JAVASCRIPT}},
+      {CodeLanguage::RUBY, {tree_sitter_ruby, TS_HIGHLIGHTS_TS_RUBY}},
+      {CodeLanguage::RUST, {tree_sitter_rust, TS_HIGHLIGHTS_TS_RUST}},
+      {CodeLanguage::LUA, {tree_sitter_lua, TS_HIGHLIGHTS_TS_LUA}},
+      {CodeLanguage::BASH, {tree_sitter_bash, TS_HIGHLIGHTS_TS_BASH}},
+  };
+
+  // Maps capture name prefixes to color pairs.
+  // Dot-suffixed variants (e.g. "keyword.return") match on the first component.
+  static const std::unordered_map<std::string, int> CAPTURE_COLORS = {
+      {"keyword", PAIR_SYN_KEYWORD},
+      {"string", PAIR_SYN_STRING},
+      {"comment", PAIR_SYN_COMMENT},
+      {"number", PAIR_SYN_NUMBER},
+      {"float", PAIR_SYN_NUMBER},
+      {"constant", PAIR_SYN_NUMBER},
+      {"function", PAIR_SYN_FUNCTION},
+      {"method", PAIR_SYN_FUNCTION},
+      {"type", PAIR_SYN_TYPE},
+      {"attribute", PAIR_SYN_TYPE},
+      {"tag", PAIR_SYN_KEYWORD},
+      {"operator", PAIR_SYN_OPERATOR},
+      {"variable", PAIR_SYN_VARIABLE},
+      {"property", PAIR_SYN_VARIABLE},
+  };
+
+  auto it = LANGUAGES.find(lang);
+  if (it == LANGUAGES.end()) {
+    spdlog::debug("highlight: no language entry for lang={}", static_cast<int>(lang));
+    return {};
+  }
+  const TSLanguage *tsLang = it->second.fn();
+  const std::string &scm = it->second.query;
+
+  TSParser *parser = ts_parser_new();
+  if (!ts_parser_set_language(parser, tsLang)) {
+    spdlog::debug("highlight: ts_parser_set_language failed (version mismatch?)");
+    ts_parser_delete(parser);
+    return {};
+  }
+  TSTree *tree =
+      ts_parser_parse_string(parser, nullptr, code.c_str(), code.size());
+  if (!tree) {
+    spdlog::debug("highlight: ts_parser_parse_string returned null");
+    ts_parser_delete(parser);
+    return {};
+  }
+  TSNode root = ts_tree_root_node(tree);
+
+  uint32_t errorOffset;
+  TSQueryError errorType;
+  TSQuery *query =
+      ts_query_new(tsLang, scm.c_str(), scm.size(), &errorOffset, &errorType);
+
+  if (!query) {
+    spdlog::debug("highlight: ts_query_new failed errorType={} errorOffset={}", static_cast<int>(errorType), errorOffset);
+    ts_tree_delete(tree);
+    ts_parser_delete(parser);
+    return {};
+  }
+
+  std::vector<Highlight> highlights;
+
+  TSQueryCursor *cursor = ts_query_cursor_new();
+  ts_query_cursor_exec(cursor, query, root);
+
+  TSQueryMatch match;
+  while (ts_query_cursor_next_match(cursor, &match)) {
+    for (uint32_t i = 0; i < match.capture_count; i++) {
+      TSNode node = match.captures[i].node;
+      uint32_t capIdx = match.captures[i].index;
+
+      uint32_t nameLen;
+      const char *name =
+          ts_query_capture_name_for_id(query, capIdx, &nameLen);
+      std::string captureName(name, nameLen);
+
+      // Match on the first dot-separated component ("keyword.return" →
+      // "keyword")
+      std::string prefix = captureName.substr(0, captureName.find('.'));
+
+      auto colorIt = CAPTURE_COLORS.find(prefix);
+      if (colorIt == CAPTURE_COLORS.end()) {
+        spdlog::debug("highlight: unmatched capture '{}'", captureName);
+        continue;
+      }
+
+      highlights.push_back({
+          ts_node_start_byte(node),
+          ts_node_end_byte(node),
+          colorIt->second,
+      });
+    }
+  }
+
+  spdlog::debug("highlight: lang={} highlights={}", static_cast<int>(lang), highlights.size());
+
+  ts_query_cursor_delete(cursor);
+  ts_query_delete(query);
+  ts_tree_delete(tree);
+  ts_parser_delete(parser);
+
+  return highlights;
+}
 
 } // namespace QuickNotes::Markdown

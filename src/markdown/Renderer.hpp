@@ -78,6 +78,12 @@ class Renderer : public IVisitor {
     void visit(const InLineCodeNode &node) override;
 
   private:
+    struct Highlight {
+        uint32_t start;
+        uint32_t end;
+        int colorPair;
+    };
+
     static constexpr int COLUMN_START = 0; // First column
 
     // Number of rows to produce an empty line.
@@ -95,6 +101,9 @@ class Renderer : public IVisitor {
     std::vector<ColumnAlignment> m_columnAlignments;
     int m_currentCell = 0;
     bool m_inTableHeader = false;
+
+    static std::vector<Highlight>
+    highlight(const std::string &code, CodeLanguage lang);
 };
 
 } // namespace QuickNotes::Markdown

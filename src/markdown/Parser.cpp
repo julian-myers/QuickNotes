@@ -5,24 +5,6 @@
 #include <functional>
 #include <memory>
 
-namespace {
-
-std::string PYTHON = "python";
-std::string CPP = "c++";
-std::string C_LANG = "c";
-std::string JAVA = "java";
-std::string JAVASCRIPT = "javascript";
-std::string LUA = "lua";
-std::string RUST = "rust";
-std::string RUBY = "ruby";
-std::string C_SHARP = "c#";
-std::string HTML = "html";
-std::string BASH = "bash";
-std::string CSS = "css";
-std::string NONE = "";
-
-} // namespace
-
 namespace QuickNotes::Markdown {
 
 // --- Public Methods ---
@@ -95,42 +77,31 @@ int Parser::headingLevel(TokenType type) {
 }
 
 CodeLanguage Parser::language(std::string lang) {
-  if (lang == PYTHON) {
+  std::transform(lang.begin(), lang.end(), lang.begin(), ::tolower);
+  if (lang == "python" || lang == "py")
     return CodeLanguage::PYTHON;
-  }
-  if (lang == CPP) {
+  if (lang == "c++" || lang == "cpp")
     return CodeLanguage::CPP;
-  }
-  if (lang == C_LANG) {
+  if (lang == "c")
     return CodeLanguage::C;
-  }
-  if (lang == JAVA) {
+  if (lang == "java")
     return CodeLanguage::JAVA;
-  }
-  if (lang == JAVASCRIPT) {
+  if (lang == "javascript" || lang == "js")
     return CodeLanguage::JAVASCRIPT;
-  }
-  if (lang == LUA) {
+  if (lang == "lua")
     return CodeLanguage::LUA;
-  }
-  if (lang == RUST) {
+  if (lang == "rust" || lang == "rs")
     return CodeLanguage::RUST;
-  }
-  if (lang == RUBY) {
+  if (lang == "ruby" || lang == "rb")
     return CodeLanguage::RUBY;
-  }
-  if (lang == C_SHARP) {
+  if (lang == "c#" || lang == "csharp" || lang == "cs")
     return CodeLanguage::C_SHARP;
-  }
-  if (lang == HTML) {
+  if (lang == "html")
     return CodeLanguage::HTML;
-  }
-  if (lang == BASH) {
+  if (lang == "bash" || lang == "sh" || lang == "shell")
     return CodeLanguage::BASH;
-  }
-  if (lang == CSS) {
+  if (lang == "css")
     return CodeLanguage::CSS;
-  }
   return CodeLanguage::NONE;
 }
 

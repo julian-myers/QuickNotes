@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 project(TuiNotes)
 
 set(CMAKE_CXX_STANDARD 23)
@@ -9,11 +9,29 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Output binaries to build/
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+include(FetchContent)
+# FetchContent_Populate is used intentionally to fetch grammar sources without
+# running their CMakeLists.txt. Suppress the deprecation warning for this pattern.
+cmake_policy(SET CMP0169 OLD)
+
 find_package(tomlplusplus REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(GTest REQUIRED)
 find_package(Curses REQUIRED)
 find_library(NCURSESW_LIBRARY NAMES ncursesw REQUIRED)
+
+# ----------- Tree-sitter -------------------------------------------------------
+
+FetchContent_Declare(tree_sitter
+  GIT_REPOSITORY   https://github.com/tree-sitter/tree-sitter
+  GIT_TAG          v0.26.7
+  GIT_SHALLOW      TRUE
+  UPDATE_DISCONNECTED TRUE
+)
+FetchContent_GetProperties(tree_sitter)
+if(NOT tree_sitter_POPULATED)
+  FetchContent_Populate(tree_sitter)
+endif()
 
 # ----------- Sources -------------------------------------------------------------
 
@@ -76,6 +94,68 @@ target_link_libraries(notes_lib PRIVATE
 	sqlite3
 	spdlog::spdlog
 )
+
+# ----------- Tree-sitter grammars -----------------------------------------------
+
+target_sources(notes_lib PRIVATE ${tree_sitter_SOURCE_DIR}/lib/src/lib.c)
+target_include_directories(notes_lib PUBLIC  ${tree_sitter_SOURCE_DIR}/lib/include)
+target_include_directories(notes_lib PRIVATE ${tree_sitter_SOURCE_DIR}/lib/src)
+
+# Embed highlights.scm files as C++ raw string literal headers in build/generated/
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/generated)
+target_include_directories(notes_lib PUBLIC ${CMAKE_BINARY_DIR}/generated)
+
+# Fetches a grammar, compiles its parser, and embeds its highlights.scm.
+# NAME     : identifier used for FetchContent and variable names (e.g. ts_python)
+# REPO     : git repository URL
+# TAG      : git tag, branch, or SHA
+macro(add_ts_grammar NAME REPO TAG)
+  FetchContent_Declare(${NAME}
+    GIT_REPOSITORY   ${REPO}
+    GIT_TAG          ${TAG}
+    GIT_SHALLOW      TRUE
+    UPDATE_DISCONNECTED TRUE
+  )
+  FetchContent_GetProperties(${NAME})
+  if(NOT ${NAME}_POPULATED)
+    FetchContent_Populate(${NAME})
+  endif()
+
+  target_sources(notes_lib PRIVATE ${${NAME}_SOURCE_DIR}/src/parser.c)
+  if(EXISTS "${${NAME}_SOURCE_DIR}/src/scanner.c")
+    target_sources(notes_lib PRIVATE ${${NAME}_SOURCE_DIR}/src/scanner.c)
+  endif()
+  if(EXISTS "${${NAME}_SOURCE_DIR}/src/scanner.cc")
+    target_sources(notes_lib PRIVATE ${${NAME}_SOURCE_DIR}/src/scanner.cc)
+  endif()
+  target_include_directories(notes_lib PRIVATE ${${NAME}_SOURCE_DIR}/src)
+
+  string(TOUPPER "${NAME}" NAME_UPPER)
+  set(HIGHLIGHTS_FILE "${${NAME}_SOURCE_DIR}/queries/highlights.scm")
+  if(EXISTS "${HIGHLIGHTS_FILE}")
+    file(READ "${HIGHLIGHTS_FILE}" HIGHLIGHTS_CONTENT)
+    file(WRITE "${CMAKE_BINARY_DIR}/generated/${NAME}_highlights.hpp"
+      "#pragma once\nstatic const char* TS_HIGHLIGHTS_${NAME_UPPER} = R\"HIGHLIGHTS(\n${HIGHLIGHTS_CONTENT})HIGHLIGHTS\";\n"
+    )
+  else()
+    file(WRITE "${CMAKE_BINARY_DIR}/generated/${NAME}_highlights.hpp"
+      "#pragma once\nstatic const char* TS_HIGHLIGHTS_${NAME_UPPER} = \"\";\n"
+    )
+  endif()
+endmacro()
+
+add_ts_grammar(ts_python     "https://github.com/tree-sitter/tree-sitter-python"             "master")
+add_ts_grammar(ts_cpp        "https://github.com/tree-sitter/tree-sitter-cpp"                "master")
+add_ts_grammar(ts_c          "https://github.com/tree-sitter/tree-sitter-c"                  "master")
+add_ts_grammar(ts_java       "https://github.com/tree-sitter/tree-sitter-java"               "master")
+add_ts_grammar(ts_javascript "https://github.com/tree-sitter/tree-sitter-javascript"         "master")
+add_ts_grammar(ts_lua        "https://github.com/tree-sitter-grammars/tree-sitter-lua"       "main")
+add_ts_grammar(ts_rust       "https://github.com/tree-sitter/tree-sitter-rust"               "master")
+add_ts_grammar(ts_ruby       "https://github.com/tree-sitter/tree-sitter-ruby"               "master")
+add_ts_grammar(ts_c_sharp    "https://github.com/tree-sitter/tree-sitter-c-sharp"            "master")
+add_ts_grammar(ts_html       "https://github.com/tree-sitter/tree-sitter-html"               "master")
+add_ts_grammar(ts_bash       "https://github.com/tree-sitter/tree-sitter-bash"               "master")
+add_ts_grammar(ts_css        "https://github.com/tree-sitter/tree-sitter-css"                "master")
 
 # ------------ Main Executable -----------------------------------------------------
 

@@ -60,6 +60,14 @@ void initColorPairs(const Config &config) {
   defineColor(COLOR_TAG_BG, config.colors.tagbg);
   defineColor(COLOR_CARD_VISUAL_FG, config.colors.cardVisualfg);
   defineColor(COLOR_CARD_VISUAL_BG, config.colors.cardVisualbg);
+  defineColor(COLOR_SYN_KEYWORD_FG,  config.colors.synKeywordFg);
+  defineColor(COLOR_SYN_STRING_FG,   config.colors.synStringFg);
+  defineColor(COLOR_SYN_COMMENT_FG,  config.colors.synCommentFg);
+  defineColor(COLOR_SYN_NUMBER_FG,   config.colors.synNumberFg);
+  defineColor(COLOR_SYN_FUNCTION_FG, config.colors.synFunctionFg);
+  defineColor(COLOR_SYN_TYPE_FG,     config.colors.synTypeFg);
+  defineColor(COLOR_SYN_OPERATOR_FG, config.colors.synOperatorFg);
+  defineColor(COLOR_SYN_VARIABLE_FG, config.colors.synVariableFg);
 
   init_pair(PAIR_HEADING_1, COLOR_HEADING_1, COLOR_HEADING_BG);
   init_pair(PAIR_HEADING_2, COLOR_HEADING_2, COLOR_HEADING_BG);
@@ -89,5 +97,13 @@ void initColorPairs(const Config &config) {
   init_pair(PAIR_TAG, COLOR_TAG_FG, COLOR_TAG_BG);
   init_pair(PAIR_CARD_VISUAL, COLOR_CARD_VISUAL_FG, COLOR_CARD_VISUAL_BG);
   init_pair(PAIR_VISUAL_ACCENT, COLOR_CARD_VISUAL_BG, COLOR_TEXT_BG); // orange fg on default bg
+  init_pair(PAIR_SYN_KEYWORD,  COLOR_SYN_KEYWORD_FG,  COLOR_CODE_BLOCK_BG);
+  init_pair(PAIR_SYN_STRING,   COLOR_SYN_STRING_FG,   COLOR_CODE_BLOCK_BG);
+  init_pair(PAIR_SYN_COMMENT,  COLOR_SYN_COMMENT_FG,  COLOR_CODE_BLOCK_BG);
+  init_pair(PAIR_SYN_NUMBER,   COLOR_SYN_NUMBER_FG,   COLOR_CODE_BLOCK_BG);
+  init_pair(PAIR_SYN_FUNCTION, COLOR_SYN_FUNCTION_FG, COLOR_CODE_BLOCK_BG);
+  init_pair(PAIR_SYN_TYPE,     COLOR_SYN_TYPE_FG,     COLOR_CODE_BLOCK_BG);
+  init_pair(PAIR_SYN_OPERATOR, COLOR_SYN_OPERATOR_FG, COLOR_CODE_BLOCK_BG);
+  init_pair(PAIR_SYN_VARIABLE, COLOR_SYN_VARIABLE_FG, COLOR_CODE_BLOCK_BG);
 }
 } // namespace QuickNotes::Config::Colors

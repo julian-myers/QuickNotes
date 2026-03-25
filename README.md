@@ -99,7 +99,7 @@ italic_fg   = "#74C7EC"
 - [x] Add tags, categories, and favorites.
 - [ ] Note list custom ordering.
 - [ ] Parse/render links, arrows, and other markdown features (maybe not links).
-- [ ] Tree-sitter syntax highlighting for code blocks.
+- [x] Tree-sitter syntax highlighting for code blocks.
 - [ ] Importing/exporting notes.
 - [ ] Unit tests for configuration loading.
 - [x] Unit Tests for the Database.

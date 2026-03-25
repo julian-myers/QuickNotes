@@ -5,6 +5,7 @@
 
 namespace QuickNotes::Config {
 
+// default Catppuccin Mocha color palette.
 struct Palette {
     std::string red = "#f38ba8";
     std::string orange = "#fab387";
@@ -37,37 +38,37 @@ struct ColorConfig {
     Palette palette;
 
     // headings
-    std::string heading1fg        = palette.red;
-    std::string heading2fg        = palette.orange;
-    std::string heading3fg        = palette.yellow;
-    std::string heading4fg        = palette.green;
-    std::string heading5fg        = palette.cyan;
-    std::string heading6fg        = palette.blue;
+    std::string heading1fg = palette.red;
+    std::string heading2fg = palette.orange;
+    std::string heading3fg = palette.yellow;
+    std::string heading4fg = palette.green;
+    std::string heading5fg = palette.cyan;
+    std::string heading6fg = palette.blue;
     std::string headingBackground = palette.surface;
 
     // emphasis
-    std::string boldfg      = palette.blue;
-    std::string italicfg    = palette.cyan;
+    std::string boldfg = palette.blue;
+    std::string italicfg = palette.cyan;
     std::string boldItalicfg = palette.pink;
 
     // code
     std::string inLineCodefg = palette.muted;
     std::string inLineCodebg = palette.crust;
-    std::string codeBlockfg  = palette.foreground;
-    std::string codeBlockbg  = palette.crust;
+    std::string codeBlockfg = palette.foreground;
+    std::string codeBlockbg = palette.crust;
 
     // block elements
-    std::string horizontalRulefg       = palette.overlay;
+    std::string horizontalRulefg = palette.overlay;
     std::string blockQuoteLeftBorderfg = palette.muted;
 
     // lists
     std::string listBulletsfg = palette.orange;
-    std::string listNumberfg  = palette.orange;
+    std::string listNumberfg = palette.orange;
 
     // tables
-    std::string tableBorders  = palette.orange;
+    std::string tableBorders = palette.orange;
     std::string tableHeaderfg = palette.purple;
-    std::string tableBodyfg   = palette.foreground;
+    std::string tableBodyfg = palette.foreground;
 
     // base
     std::string textForeground = palette.foreground;
@@ -78,13 +79,23 @@ struct ColorConfig {
     std::string tagbg = palette.surface;
 
     // cards
-    std::string cardFg         = palette.muted;
-    std::string cardBg         = palette.surface;
+    std::string cardFg = palette.muted;
+    std::string cardBg = palette.surface;
     std::string cardSelectedBg = palette.pink;
 
     // visual selection
     std::string cardVisualfg = palette.crust;
     std::string cardVisualbg = palette.orange;
+
+    // syntax highlighting
+    std::string synKeywordFg  = palette.purple;
+    std::string synStringFg   = palette.green;
+    std::string synCommentFg  = palette.overlay;
+    std::string synNumberFg   = palette.orange;
+    std::string synFunctionFg = palette.blue;
+    std::string synTypeFg     = palette.yellow;
+    std::string synOperatorFg = palette.cyan;
+    std::string synVariableFg = palette.foreground;
 };
 
 /// @brief Semantic actions that can be bound to keys in KeyBindsConfig.
