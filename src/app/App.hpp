@@ -27,6 +27,10 @@ class App : public IAppController {
 
     /// @brief deconstructor.
     ~App() noexcept;
+    App(const App &) = delete;
+    App &operator=(const App &) = delete;
+    App(App &&) = delete;
+    App &operator=(App &&) = delete;
 
     /// @brief Main loop for the app.
     void run();

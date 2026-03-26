@@ -14,7 +14,8 @@
 
 namespace QuickNotes::UI {
 
-/// @brief Composite widget that owns the note-list, preview, search, and status panels.
+/// @brief Composite widget that owns the note-list, preview, search, and status
+/// panels.
 ///
 /// Lays out four sub-panels within its parent window:
 /// - Left panel: NoteListWidget showing the scrollable list of NoteCards.
@@ -41,6 +42,12 @@ class NoteContainer : public Widget {
     explicit NoteContainer(
         WINDOW *window, std::shared_ptr<const Config::Config> config
     );
+
+    ~NoteContainer() = default;
+    NoteContainer(const NoteContainer &) = delete;
+    NoteContainer &operator=(const NoteContainer &) = delete;
+    NoteContainer(NoteContainer &&) = delete;
+    NoteContainer &operator=(NoteContainer &&) = delete;
 
     /// @brief Render the list and preview panels for the given notes.
     /// @param notes         The notes to display in the list.

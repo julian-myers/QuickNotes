@@ -12,10 +12,12 @@
 #include "models/Notes.hpp"
 #include "ncurses.h"
 #include "ui/NoteContainer.hpp"
+#include "utils/Log.hpp"
 #include <algorithm>
 #include <cctype>
+#include <expected>
 #include <memory>
-#include <stdexcept>
+#include <vector>
 
 namespace QuickNotes::App::State {
 using ConfigPtr = std::shared_ptr<const Config::Config>;
@@ -187,9 +189,7 @@ std::unique_ptr<AbstractState> NoteListState::handleNormal(int key) {
         m_inputBuffer.clear();
         return nullptr;
       }
-    case NormalAction::VISUAL:
-      enterVisualMode();
-      return nullptr;
+    case NormalAction::VISUAL: enterVisualMode(); return nullptr;
     case NormalAction::QUIT: m_controller.quit(); return nullptr;
     case NormalAction::NONE: return nullptr;
   }
@@ -325,7 +325,10 @@ std::unique_ptr<AbstractState> NoteListState::handleVisual(int key) {
         const int hi = std::max(m_selectedIndex, m_visualStart);
         bool anyUnpinned = false;
         for (int i = lo; i <= hi && i < static_cast<int>(m_notes.size()); ++i) {
-          if (!m_notes[i].pinned) { anyUnpinned = true; break; }
+          if (!m_notes[i].pinned) {
+            anyUnpinned = true;
+            break;
+          }
         }
         for (int i = lo; i <= hi && i < static_cast<int>(m_notes.size()); ++i) {
           m_repository.setPinned(m_notes[i].id, anyUnpinned);
@@ -389,13 +392,15 @@ void NoteListState::exitSearchMode() {
 }
 
 void NoteListState::updateSearch() {
-  try {
-    m_results = m_query.empty() ? m_notes : m_repository.findByTitle(m_query);
-  } catch (const std::runtime_error &e) {
-    m_results = {};
-    setError(e.what());
-  }
-  m_selectedIndex = 0;
+  m_results =
+      m_query.empty() ?
+          m_notes :
+          m_repository.findByTitle(m_query)
+              .or_else([](const std::string &e) {
+                QN_LOG_ERROR("Search failed to find any matches");
+                return std::expected<std::vector<Model::Note>, std::string>({});
+              })
+              .value();
 }
 
 std::vector<Model::Note> &NoteListState::activeNotes() {
@@ -405,28 +410,23 @@ std::vector<Model::Note> &NoteListState::activeNotes() {
 std::string_view NoteListState::modeLabel() const {
   if (m_tagging) return "--- TAG ---";
   switch (m_mode) {
-    case Mode::NORMAL:  return "--- NORMAL ---";
-    case Mode::SEARCH:  return m_searchTyping ? "--- SEARCH ---" : "--- NAVIGATE ---";
+    case Mode::NORMAL: return "--- NORMAL ---";
+    case Mode::SEARCH:
+      return m_searchTyping ? "--- SEARCH ---" : "--- NAVIGATE ---";
     case Mode::PREVIEW: return "--- PREVIEW ---";
-    case Mode::VISUAL:  return "--- VISUAL ---";
+    case Mode::VISUAL: return "--- VISUAL ---";
   }
   return "--- NORMAL ---";
 }
 
 void NoteListState::loadNotes() {
-  try {
-    m_notes = m_repository.findAll();
-    std::stable_sort(
-        m_notes.begin(),
-        m_notes.end(),
-        [](const Model::Note &a, const Model::Note &b) {
-          return a.pinned > b.pinned;
-        }
-    );
-  } catch (const std::runtime_error &e) {
-    m_notes = {};
-    setError(e.what());
-  }
+  m_notes =
+      m_repository.findAll()
+          .or_else([](const std::string &e) {
+            QN_LOG_ERROR("NoteListState: failed to load notes.");
+            return std::expected<std::vector<Model::Note>, std::string>({});
+          })
+          .value();
 }
 
 } // namespace QuickNotes::App::State

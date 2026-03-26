@@ -25,6 +25,11 @@ class Database {
     /// @brief Closes the SQLite database connection.
     ~Database();
 
+    Database(const Database &) = delete;
+    Database &operator=(const Database &) = delete;
+    Database(Database &&) = delete;
+    Database &operator=(Database &&) = delete;
+
     /// @brief Returns the raw SQLite connection pointer.
     ///
     /// The pointer is owned by this Database instance. Callers must not

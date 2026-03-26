@@ -23,6 +23,7 @@ class INotesRepository {
     virtual ~INotesRepository() = default;
 
     using NoteResult = std::expected<Model::Note, std::string>;
+    using NoteResultVec = std::expected<std::vector<Model::Note>, std::string>;
 
     /// @brief Creates a new note and adds it to the database with title and
     /// empty content.
@@ -62,14 +63,14 @@ class INotesRepository {
     ///
     /// @return a vector containing all the notes in the database. Empty if
     /// notes notes exist yet.
-    virtual std::vector<Model::Note> findAll() = 0;
+    virtual NoteResultVec findAll() = 0;
 
     /// @brief Find the most recently edited notes in the db.
     ///
     /// @param amount Number of most recent to pull.
     /// @return A vector of size amount containing the most recently edited
     /// notes ordered by updated_at descending.
-    virtual std::vector<Model::Note> findMostRecent(int amount) = 0;
+    virtual NoteResultVec findMostRecent(int amount) = 0;
 
     /// @brief Find all notes whose title partially/fully matches the query
     /// string.
@@ -77,7 +78,7 @@ class INotesRepository {
     /// @param query the title of the note the user is searching for. Can be
     /// partial.
     /// @return a vector<Model::Note> of potential matches.
-    virtual std::vector<Model::Note> findByTitle(const std::string &query) = 0;
+    virtual NoteResultVec findByTitle(const std::string &query) = 0;
 
     virtual void setPinned(int noteId, bool pinned) = 0;
 
@@ -85,9 +86,10 @@ class INotesRepository {
 
     virtual void removeTag(int noteId, const std::string &name) = 0;
 
-    virtual std::vector<std::string> getAllTags() = 0;
+    virtual std::expected<std::vector<std::string>, std::string>
+    getAllTags() = 0;
 
-    virtual std::vector<Model::Note> findByTag(const std::string &tag) = 0;
+    virtual NoteResultVec findByTag(const std::string &tag) = 0;
 };
 
 } // namespace QuickNotes::DB

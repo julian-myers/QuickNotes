@@ -67,14 +67,14 @@ class NotesRepository : public INotesRepository {
     ///
     /// @return a vector containing all the notes in the database. Empty if
     /// notes notes exist yet.
-    std::vector<Model::Note> findAll() override;
+    INotesRepository::NoteResultVec findAll() override;
 
     /// @brief Find the most recently edited notes in the db.
     ///
     /// @param amount Number of most recent to pull.
     /// @return A vector of size amount containing the most recently edited
     /// notes ordered by updated_at descending.
-    std::vector<Model::Note> findMostRecent(int amount) override;
+    INotesRepository::NoteResultVec findMostRecent(int amount) override;
 
     /// @brief Edit / update a note.
     ///
@@ -91,7 +91,8 @@ class NotesRepository : public INotesRepository {
     /// @param query the title of the note the user is searching for. Can be
     /// partial.
     /// @return a vector<Model::Note> of potential matches.
-    std::vector<Model::Note> findByTitle(const std::string &query) override;
+    INotesRepository::NoteResultVec
+    findByTitle(const std::string &query) override;
 
     void setPinned(int noteId, bool pinned) override;
 
@@ -99,9 +100,9 @@ class NotesRepository : public INotesRepository {
 
     void removeTag(int noteId, const std::string &name) override;
 
-    std::vector<std::string> getAllTags() override;
+    std::expected<std::vector<std::string>, std::string> getAllTags() override;
 
-    std::vector<Model::Note> findByTag(const std::string &tag) override;
+    INotesRepository::NoteResultVec findByTag(const std::string &tag) override;
 
   private:
     static constexpr int ID_COLUMN_NUM = 0;
@@ -112,7 +113,8 @@ class NotesRepository : public INotesRepository {
     static constexpr int PINNED_COLUMN_NUM = 5;
     static constexpr int TAGGED_COLUMN_NUM = 6;
     static constexpr std::string_view BASE_SELECT =
-        "SELECT n.id, n.title, n.content, n.created_at, n.updated_at, n.pinned, "
+        "SELECT n.id, n.title, n.content, n.created_at, n.updated_at, "
+        "n.pinned, "
         "GROUP_CONCAT(t.name, ',') AS tags "
         "FROM notes n "
         "LEFT JOIN note_tags nt ON n.id = nt.note_id "
@@ -126,8 +128,17 @@ class NotesRepository : public INotesRepository {
         Statement() = default;
         Statement(const Statement &) = delete;
         Statement &operator=(const Statement &) = delete;
-        Statement(Statement &&) = default;
-        Statement &operator=(Statement &&) = default;
+        Statement(Statement &&other) noexcept : statement(other.statement) {
+          other.statement = nullptr;
+        }
+        Statement &operator=(Statement &&other) noexcept {
+          if (this != &other) {
+            sqlite3_finalize(statement);
+            statement = other.statement;
+            other.statement = nullptr;
+          }
+          return *this;
+        }
         ~Statement() { sqlite3_finalize(statement); }
     };
 
@@ -141,14 +152,15 @@ class NotesRepository : public INotesRepository {
     ///
     /// @param statement instance of Statement.
     /// @return a vector containing the Notes created from the rows.
-    std::vector<Model::Note> collect(Statement &statement);
+    INotesRepository::NoteResultVec collect(Statement &statement);
 
     /// @brief Compile a std::string query into an sqlite3_stmt.
     ///
     /// @param query reference to the query std::string.
     /// @return Instance of Statement which provides an RAII wrapper for the
     /// sqlite3_stmt.
-    Statement prepare(const std::string &query);
+    std::expected<NotesRepository::Statement, std::string>
+    prepare(const std::string &query);
 
     static std::vector<std::string> splitTags(const char *raw);
 

@@ -8,9 +8,9 @@
 #include "ui/MainMenu.hpp"
 #include "utils/Log.hpp"
 #include <algorithm>
+#include <expected>
 #include <memory>
 #include <ncurses.h>
-#include <stdexcept>
 
 namespace QuickNotes::App::State {
 
@@ -27,12 +27,13 @@ MainMenuState::MainMenuState(
 
 void MainMenuState::onEnter() {
   wclear(m_window);
-  try {
-    m_recentNotes = m_repository.findMostRecent(5);
-  } catch (const std::runtime_error &e) {
-    QN_LOG_ERROR("MainMenuState: failed to load recent notes: {}", e.what());
-    m_recentNotes = {};
-  }
+  m_recentNotes =
+      m_repository.findMostRecent(5)
+          .or_else([](const std::string &e) {
+            QN_LOG_ERROR("MainMenuState: failed to load recent notes.");
+            return std::expected<std::vector<Model::Note>, std::string>({});
+          })
+          .value();
   m_menu.setRecentNotes(m_recentNotes);
 }
 

@@ -1,9 +1,9 @@
 #include "app/App.hpp"
 #include "app/state/MainMenuState.hpp"
+#include "config/Colors.hpp"
 #include "config/ConfigLoader.hpp"
 #include "db/Database.hpp"
 #include "db/NoteRepository.hpp"
-#include "config/Colors.hpp"
 #include "utils/Log.hpp"
 #include <clocale>
 #include <cstdlib>
@@ -20,7 +20,8 @@ using namespace QuickNotes::App::State;
 using Loader = QuickNotes::Config::ConfigLoader;
 
 App::App()
-    : m_config(std::make_shared<Config::Config>(Loader::load())), m_db(),
+    : m_config(std::make_shared<Config::Config>(Loader::load())),
+      m_db(),
       m_repository(m_db) {
   setupLogger();
   setupCurses();
